@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Creator Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#09090f;
+  --panel:#11111b;
+  --panel2:#171725;
+  --border:#272738;
+  --purple:#8b5cf6;
+  --text:#f5f3ff;
+  --muted:#9694a9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Inter,Arial,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:250px;background:#0d0d16;border-right:1px solid var(--border);
+  padding:24px 16px;position:fixed;inset:0 auto 0 0;
+  display:flex;flex-direction:column;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:11px;padding:0 8px 30px}
+.logo-icon{
+  width:39px;height:39px;border-radius:12px;
+  display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+}
+.logo h2{font-size:17px;font-weight:800}
+.logo small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.nav-label{font-size:10px;color:#77758d;font-weight:700;letter-spacing:1.3px;padding:15px 10px 9px}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:11px 12px;margin:3px 0;border:0;border-radius:9px;
+  color:#a8a6ba;background:transparent;text-align:left;font-size:12px;
+}
+.nav-btn:hover,.nav-btn.active{background:#211a36;color:#c4a9ff}
+.nav-btn.active{border-left:3px solid var(--purple)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.profile{display:flex;align-items:center;gap:10px;padding:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#5437a0;display:grid;place-items:center;font-weight:700}
+.profile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.main{margin-left:250px;width:calc(100% - 250px);padding:27px 34px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.top-actions{display:flex;gap:10px;align-items:center}
+.search{
+  background:var(--panel);border:1px solid var(--border);
+  color:white;border-radius:9px;padding:11px 14px;width:220px;outline:none;
+}
+.search:focus{border-color:var(--purple)}
+.icon-btn{background:var(--panel);border:1px solid var(--border);color:white;padding:10px 13px;border-radius:9px}
+h1{font-size:27px;letter-spacing:-1px;margin-bottom:9px}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.7}
+.hero{
+  background:linear-gradient(110deg,#21173c,#17172b 65%,#15172a);
+  border:1px solid #393052;border-radius:16px;padding:27px;
+  margin:25px 0;position:relative;overflow:hidden;
+}
+.hero:after{
+  content:"✦";position:absolute;right:55px;top:15px;
+  font-size:105px;color:#9b78ff;opacity:.12;
+}
+.hero-tag{font-size:10px;color:#c7aaff;font-weight:700;letter-spacing:1.5px}
+.hero h2{font-size:23px;margin:13px 0 8px}
+.hero p{font-size:12px;color:#b9b3ca;max-width:440px;line-height:1.8}
+.primary{
+  border:0;background:linear-gradient(100deg,#8b5cf6,#6d55d9);
+  color:white;padding:11px 16px;border-radius:8px;font-weight:700;font-size:12px;
+  margin-top:17px;
+}
+.primary:hover{filter:brightness(1.15)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:29px 0 15px}
+.section-head h2{font-size:16px}
+.section-head span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:17px;
+}
+.stat-icon{font-size:19px;margin-bottom:13px}
+.stat strong{font-size:23px;display:block}
+.stat small{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.tool{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:18px;transition:.2s;cursor:pointer;
+}
+.tool:hover{transform:translateY(-3px);border-color:#7651c8;background:#171526}
+.tool-icon{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;font-size:20px;margin-bottom:15px;
+  background:#29203f;
+}
+.tool h3{font-size:13px;margin-bottom:7px}
+.tool p{font-size:11px;color:var(--muted);line-height:1.6}
+.tool-foot{display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.tool-foot span{font-size:10px;color:#a78bfa}
+.tool-foot b{font-size:16px;color:#a78bfa}
+.page{display:none}
+.page.active{display:block}
+.tool-grid{margin-top:10px}
+.empty{
+  background:var(--panel);border:1px dashed var(--border);
+  border-radius:12px;text-align:center;padding:45px 20px;color:var(--muted);
+}
+.empty strong{display:block;color:white;margin-bottom:8px}
+.modal-bg{
+  display:none;position:fixed;inset:0;background:#000b;
+  z-index:30;align-items:center;justify-content:center;padding:15px;
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:#151521;border:1px solid #39354e;border-radius:16px;
+  padding:24px;width:100%;max-width:480px;max-height:90vh;overflow:auto;
+}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-top h2{font-size:18px}
+.close{background:#282638;color:white;border:0;border-radius:7px;padding:7px 11px}
+.modal label{display:block;font-size:12px;margin:15px 0 8px}
+.modal textarea,.modal input{
+  width:100%;padding:12px;border-radius:8px;
+  background:#0d0d17;color:white;border:1px solid var(--border);outline:none;
+}
+.modal textarea{min-height:110px;resize:vertical}
+.modal textarea:focus,.modal input:focus{border-color:var(--purple)}
+.output{
+  background:#0d0d17;border:1px solid var(--border);border-radius:8px;
+  padding:13px;margin-top:14px;white-space:pre-wrap;
+  font-size:12px;color:#d4c8f6;line-height:1.7;min-height:45px;
+}
+.notice{font-size:10px;color:var(--muted);margin-top:12px;line-height:1.6}
+.mobile-menu{display:none}
+footer{margin-top:45px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:1000px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tools{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%;padding:20px 16px}
+  .mobile-menu{display:block}
+  .topbar{flex-wrap:wrap}
+  .search{width:150px}
+  .tools{grid-template-columns:1fr}
+  h1{font-size:23px}
+  .hero{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div><h2>AI Creator Studio</h2><small>CREATE WITHOUT LIMITS</small></div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+  <button class="nav-btn" data-page="ai-writing"><span class="nav-icon">✍️</span>AI Writing</button>
+  <button class="nav-btn" data-page="image-tools"><span class="nav-icon">▧</span>Image Tools</button>
+  <button class="nav-btn" data-page="video-maker"><span class="nav-icon">▶</span>Video Maker</button>
+  <button class="nav-btn" data-page="developer"><span class="nav-icon">⌘</span>Developer Tools</button>
+  <button class="nav-btn" data-page="utilities"><span class="nav-icon">⚡</span>Utilities</button>
+
+  <div class="nav-label">PERSONAL</div>
+  <button class="nav-btn" data-page="favorites"><span class="nav-icon">♡</span>Favorites</button>
+  <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">A</div>
+      <div><b style="font-size:12px">My Workspace</b><small>Free Plan</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="icon-btn mobile-menu" id="menu">☰</button>
+      <div class="breadcrumb">AI Creator Studio / <span id="crumb">Dashboard</span></div>
+    </div>
+    <div class="top-actions">
+      <input class="search" id="search" placeholder="⌕  Search tools...">
+      <button class="icon-btn" title="Notifications">♧</button>
+    </div>
+  </header>
+
+  <section class="page active" id="dashboard">
+    <h1>Welcome to AI Creator Studio ✨</h1>
+    <p class="subtitle">Your creative workspace. Everything you need, all in one place.</p>
+
+    <div class="hero">
+      <div class="hero-tag">✦ YOUR AI CREATIVE WORKSPACE</div>
+      <h2>Turn your ideas into reality.</h2>
+      <p>Discover creative tools for writing, images, videos and productivity. Start creating something amazing today.</p>
+      <button class="primary" onclick="navigate('ai-writing')">Explore AI Tools →</button>
+    </div>
+
+    <div class="section-head"><h2>Workspace Overview</h2><span>Your studio at a glance</span></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-icon">✦</div><strong>6</strong><small>Tool Categories</small></div>
+      <div class="stat"><div class="stat-icon">✍️</div><strong>8+</strong><small>Creative Tools</small></div>
+      <div class="stat"><div class="stat-icon">♡</div><strong id="fav-count">0</strong><small>Favorite Tools</small></div>
+      <div class="stat"><div class="stat-icon">⚡</div><strong>1.0</strong><small>Studio Version</small></div>
+    </div>
+
+    <div class="section-head"><h2>Popular Tools</h2><span>Start creating</span></div>
+    <div class="tools">
+      <div class="tool" data-tool="AI Writer" data-category="ai-writing"><div class="tool-icon">✍️</div><h3>AI Writer</h3><p>Generate creative text and content ideas.</p><div class="tool-foot"><span>AI WRITING</span><b>→</b></div></div>
+      <div class="tool" data-tool="YouTube Title Generator" data-category="ai-writing"><div class="tool-icon">▶</div><h3>YouTube Title Generator</h3><p>Create catchy titles for your videos.</p><div class="tool-foot"><span>CREATOR TOOL</span><b>→</b></div></div>
+      <div class="tool" data-tool="Image Tools" data-category="image-tools"><div class="tool-icon">▧</div><h3>Image Tools</h3><p>Explore image editing utilities.</p><div class="tool-foot"><span>IMAGE</span><b>→</b></div></div>
+      <div class="tool" data-tool="Video Maker" data-category="video-maker"><div class="tool-icon">🎬</div><h3>AI Video Maker</h3><p>Explore video creation features.</p><div class="tool-foot"><span>VIDEO</span><b>→</b></div></div>
+      <div class="tool" data-tool="Word Counter" data-category="utilities"><div class="tool-icon">🔢</div><h3>Word Counter</h3><p>Count words and characters in your text.</p><div class="tool-foot"><span>UTILITY</span><b>→</b></div></div>
+      <div class="tool" data-tool="JSON Formatter" data-category="developer"><div class="tool-icon">{ }</div><h3>JSON Formatter</h3><p>Format and validate JSON data.</p><div class="tool-foot"><span>DEVELOPER</span><b>→</b></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="ai-writing">
+    <h1>AI Writing Tools ✍️</h1>
+    <p class="subtitle">Your ideas deserve better words.</p>
+    <div class="tools tool-grid">
+      <div class="tool" data-tool="AI Writer"><div class="tool-icon">✍️</div><h3>AI Writer</h3><p>Create and improve written content.</p></div>
+      <div class="tool" data-tool="YouTube Title Generator"><div class="tool-icon">▶</div><h3>YouTube Title Generator</h3><p>Generate video title ideas.</p></div>
+      <div class="tool" data-tool="Paragraph Generator"><div class="tool-icon">📝</div><h3>Paragraph Generator</h3><p>Build paragraphs around your topic.</p></div>
+      <div class="tool" data-tool="Blog Ideas"><div class="tool-icon">📚</div><h3>Blog Ideas</h3><p>Discover new content ideas.</p></div>
+      <div class="tool" data-tool="Description Generator"><div class="tool-icon">📄</div><h3>Description Generator</h3><p>Draft descriptions for your content.</p></div>
+      <div class="tool" data-tool="Grammar Checker"><div class="tool-icon">✓</div><h3>Grammar Checker</h3><p>Check your writing.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="image-tools">
+    <h1>Image Studio 🎨</h1>
+    <p class="subtitle">Your creative image workspace.</p>
+    <div class="tools tool-grid">
+      <div class="tool" data-tool="Image Resizer"><div class="tool-icon">↔</div><h3>Image Resizer</h3><p>Resize an image to your desired dimensions.</p></div>
+      <div class="tool" data-tool="Image Compressor"><div class="tool-icon">▣</div><h3>Image Compressor</h3><p>Reduce image file size.</p></div>
+      <div class="tool" data-tool="Background Remover"><div class="tool-icon">✂</div><h3>Background Remover</h3><p>Prepare images for background removal.</p></div>
+      <div class="tool" data-tool="AI Image Generator"><div class="tool-icon">✨</div><h3>AI Image Generator</h3><p>Plan your AI image creations.</p></div>
+      <div class="tool" data-tool="Image Enhancer"><div class="tool-icon">🌟</div><h3>Image Enhancer</h3><p>Improve image quality.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="video-maker">
+    <h1>AI Video Maker 🎬</h1>
+    <p class="subtitle">Bring your ideas to life with video creation tools.</p>
+    <div class="hero">
+      <div class="hero-tag">COMING IN OUR NEXT DEVELOPMENT PHASE</div>
+      <h2>Make videos from your ideas.</h2>
+      <p>We will build a video creation workflow with text prompts, video settings and up to 10-second generation where supported by the connected video API.</p>
+      <button class="primary" onclick="showNotice('Video generation will be connected in a later development phase.')">Explore planned features</button>
+    </div>
+    <div class="tools">
+      <div class="tool" data-tool="Text to Video"><div class="tool-icon">🎞</div><h3>Text to Video</h3><p>Turn a written prompt into a video.</p></div>
+      <div class="tool" data-tool="Video Editor"><div class="tool-icon">✂</div><h3>Video Editor</h3><p>Plan your editing workspace.</p></div>
+      <div class="tool" data-tool="Video Compressor"><div class="tool-icon">📦</div><h3>Video Compressor</h3><p>Prepare videos for compression.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="developer">
+    <h1>Developer Tools ⌘</h1>
+    <p class="subtitle">Useful tools for developers and creators.</p>
+    <div class="tools tool-grid">
+      <div class="tool" data-tool="JSON Formatter"><div class="tool-icon">{ }</div><h3>JSON Formatter</h3><p>Format and validate JSON.</p></div>
+      <div class="tool" data-tool="HTML Encoder"><div class="tool-icon">〈/〉</div><h3>HTML Encoder</h3><p>Encode special HTML characters.</p></div>
+      <div class="tool" data-tool="Base64 Encoder"><div class="tool-icon">🔐</div><h3>Base64 Encoder</h3><p>Encode or decode Base64 text.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="utilities">
+    <h1>Utilities ⚡</h1>
+    <p class="subtitle">Small tools that make everyday work easier.</p>
+    <div class="tools tool-grid">
+      <div class="tool" data-tool="Word Counter"><div class="tool-icon">🔢</div><h3>Word Counter</h3><p>Count words, characters and sentences.</p></div>
+      <div class="tool" data-tool="Password Generator"><div class="tool-icon">🔑</div><h3>Password Generator</h3><p>Generate a random password.</p></div>
+      <div class="tool" data-tool="QR Code Generator"><div class="tool-icon">▦</div><h3>QR Code Generator</h3><p>Create a QR code from text or a link.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="favorites">
+    <h1>Favorite Tools ♡</h1>
+    <p class="subtitle">Your saved creative tools.</p>
+    <div class="tools tool-grid" id="favorites-grid"></div>
+    <div class="empty" id="favorites-empty"><strong>No favorites yet</strong>Use the favorite button inside a tool to save it here.</div>
+  </section>
+
+  <section class="page" id="settings">
+    <h1>Settings ⚙</h1>
+    <p class="subtitle">Manage your studio preferences.</p>
+    <div class="tool" style="cursor:default;margin-top:20px">
+      <h3>Workspace Information</h3>
+      <p style="margin-top:10px">Product: AI Creator Studio</p>
+      <p>Version: 1.0</p>
+      <p>Theme: Dark Premium</p>
+      <p>Plan: Free</p>
+      <p class="notice">Account login, cloud synchronization and user settings will be added in the backend development phase.</p>
+    </div>
+  </section>
+
+  <footer>AI Creator Studio © 2026 · Built for creators, powered by ideas.</footer>
+</main>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-top">
+      <h2 id="modal-title">AI Tool</h2>
+      <button class="close" id="close-modal">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const pages = {
+ dashboard:"Dashboard","ai-writing":"AI Writing","image-tools":"Image Tools",
+ "video-maker":"Video Maker",developer:"Developer Tools",utilities:"Utilities",
+ favorites:"Favorites",settings:"Settings"
+};
+
+function navigate(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(page)page.classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.getElementById("crumb").textContent=pages[id]||id;
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("search").value="";
+ filterTools("");
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>navigate(btn.dataset.page));
+});
+document.getElementById("menu").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+
+const bg=document.getElementById("modal-bg");
+const body=document.getElementById("modal-body");
+const title=document.getElementById("modal-title");
+let favorites=JSON.parse(localStorage.getItem("acs-favorites")||"[]");
+
+function updateFavs(){
+ document.getElementById("fav-count").textContent=favorites.length;
+ const grid=document.getElementById("favorites-grid");
+ grid.innerHTML="";
+ document.getElementById("favorites-empty").style.display=favorites.length?"none":"block";
+ favorites.forEach(name=>{
+  const card=document.createElement("div");
+  card.className="tool";
+  const heading=document.createElement("h3");
+  heading.textContent=name;
+  const desc=document.createElement("p");
+  desc.textContent="Saved to your favorites.";
+  const open=document.createElement("button");
+  open.className="primary";
+  open.textContent="Open tool";
+  open.onclick=()=>openTool(name);
+  card.append(heading,desc,open);
+  grid.append(card);
+ });
+}
+updateFavs();
+
+function favoriteButton(name){
+ const saved=favorites.includes(name);
+ return `<button class="icon-btn" id="favorite-toggle">${saved?"♥ Remove favorite":"♡ Add favorite"}</button>`;
+}
+
+function showNotice(message){
+ title.textContent="Coming Soon";
+ body.innerHTML=`<p class="subtitle">${message}</p>`;
+ bg.classList.add("show");
+}
+
+function openTool(name){
+ title.textContent=name;
+ let fields="";
+ if(["AI Writer","YouTube Title Generator","Paragraph Generator","Blog Ideas","Description Generator","Grammar Checker"].includes(name)){
+  fields=`<label>Enter your topic or text</label><textarea id="tool-input" placeholder="Write your topic or content here..."></textarea>
+  <button class="primary" id="run-tool">Generate sample</button>
+  <div class="output" id="tool-output">Your result will appear here.</div>
+  <p class="notice">This is a local starter preview, not connected to an AI service yet. We will connect a real AI API in the backend phase.</p>`;
+ }else if(name==="Word Counter"){
+  fields=`<label>Enter your text</label><textarea id="tool-input" placeholder="Paste your text here..."></textarea>
+  <div class="output" id="tool-output">Words: 0 · Characters: 0</div>`;
+ }else if(name==="JSON Formatter"){
+  fields=`<label>Enter JSON</label><textarea id="tool-input" placeholder='{"name":"AI Creator Studio"}'></textarea>
+  <button class="primary" id="run-tool">Format JSON</button><div class="output" id="tool-output">Formatted JSON will appear here.</div>`;
+ }else if(name==="Base64 Encoder"){
+  fields=`<label>Enter text</label><textarea id="tool-input" placeholder="Enter text to encode..."></textarea>
+  <button class="primary" id="run-tool">Encode Base64</button><div class="output" id="tool-output">Result will appear here.</div>`;
+ }else if(name==="HTML Encoder"){
+  fields=`<label>Enter text</label><textarea id="tool-input" placeholder="Enter HTML or text..."></textarea>
+  <button class="primary" id="run-tool">Encode HTML</button><div class="output" id="tool-output">Result will appear here.</div>`;
+ }else if(name==="Password Generator"){
+  fields=`<label>Password length</label><input type="number" id="pass-length" value="16" min="8" max="64">
+  <button class="primary" id="run-tool">Generate Password</button><div class="output" id="tool-output">Your password will appear here.</div>`;
+ }else if(name==="QR Code Generator"){
+  fields=`<label>Enter text or website URL</label><input id="tool-input" placeholder="https://example.com">
+  <button class="primary" id="run-tool">Generate QR Code</button><div class="output" id="tool-output">QR preview will appear here.</div>
+  <p class="notice">QR image preview uses an external QR service.</p>`;
+ }else{
+  fields=`<p class="subtitle">This tool is planned for a future development phase. We will build its real functionality next.</p>`;
+ }
+ body.innerHTML=fields+favoriteButton(name);
+ bg.classList.add("show");
+
+ const fav=document.getElementById("favorite-toggle");
+ fav.onclick=()=>{
+  favorites=favorites.includes(name)?favorites.filter(x=>x!==name):[...favorites,name];
+  localStorage.setItem("acs-favorites",JSON.stringify(favorites));
+  updateFavs();
+  fav.textContent=favorites.includes(name)?"♥ Remove favorite":"♡ Add favorite";
+ };
+
+ const input=document.getElementById("tool-input");
+ const output=document.getElementById("tool-output");
+ const run=document.getElementById("run-tool");
+
+ if(name==="Word Counter"&&input){
+  input.addEventListener("input",()=>{
+   const t=input.value.trim();
+   const words=t?t.split(/\s+/).length:0;
+   output.textContent=`Words: ${words} · Characters: ${input.value.length}`;
+  });
+ }
+ if(run)run.onclick=()=>{
+  const value=input?.value||"";
+  if(name==="JSON Formatter"){
+   try{output.textContent=JSON.stringify(JSON.parse(value),null,2)}
+   catch(e){output.textContent="Invalid JSON. Please check your input."}
+  }else if(name==="Base64 Encoder"){
+   try{output.textContent=btoa(unescape(encodeURIComponent(value)))}
+   catch(e){output.textContent="Could not encode this text."}
+  }else if(name==="HTML Encoder"){
+   const div=document.createElement("div");div.textContent=value;
+   output.textContent=div.innerHTML;
+  }else if(name==="Password Generator"){
+   const len=Math.min(64,Math.max(8,Number(document.getElementById("pass-length").value)||16));
+   const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+   const bytes=crypto.getRandomValues(new Uint8Array(len));
+   output.textContent=Array.from(bytes,b=>chars[b%chars.length]).join("");
+  }else if(name==="QR Code Generator"){
+   if(!value.trim()){output.textContent="Please enter some text or a URL.";return}
+   output.innerHTML="";
+   const img=document.createElement("img");
+   img.alt="QR code";img.width=180;img.height=180;
+   img.src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent(value);
+   output.append(img);
+  }else{
+   const topic=value.trim();
+   if(!topic){output.textContent="Please enter a topic first.";return}
+   const samples={
+    "AI Writer":`Here is a starter draft about ${topic}.\n\nStart by introducing your main idea. Explain why it matters, share useful details and finish with a clear conclusion.\n\nThis is a sample template. Connect an AI API for real AI writing.`,
+    "YouTube Title Generator":`1. Everything You Need to Know About ${topic}\n2. The Ultimate ${topic} Guide\n3. I Tried ${topic} — Here's What Happened!\n4. 5 Amazing Facts About ${topic}\n5. Beginner's Guide to ${topic}`,
+    "Paragraph Generator":`${topic} is an interesting subject with many things worth exploring. Understanding its main features can help people learn more and make better decisions. Explore the details, discover new ideas and continue learning about ${topic}.`,
+    "Blog Ideas":`1. Beginner's Guide to ${topic}\n2. Top 10 Facts About ${topic}\n3. Common Mistakes to Avoid\n4. Benefits and Challenges\n5. Everything You Should Know`,
+    "Description Generator":`Discover everything about ${topic}! In this content, we explore useful information, interesting ideas and helpful tips. Follow along and share your thoughts.`,
+    "Grammar Checker":`Your text has been received. A real grammar and spelling analysis will be available after connecting an AI API.`
+   };
+   output.textContent=samples[name]||"Sample generated.";
+  }
+ };
+}
+
+document.querySelectorAll(".tool").forEach(card=>{
+ card.addEventListener("click",e=>{
+  if(e.target.closest("button"))return;
+  if(card.dataset.tool)openTool(card.dataset.tool);
+  else if(card.dataset.category)navigate(card.dataset.category);
+ });
+});
+
+document.getElementById("close-modal").onclick=()=>bg.classList.remove("show");
+bg.addEventListener("click",e=>{if(e.target===bg)bg.classList.remove("show")});
+
+function filterTools(query){
+ document.querySelectorAll(".page.active .tool").forEach(card=>{
+  card.style.display=card.textContent.toLowerCase().includes(query.toLowerCase())?"":"none";
+ });
+}
+document.getElementById("search").addEventListener("input",e=>filterTools(e.target.value));
+</script>
+</body>
+</html>
